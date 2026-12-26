@@ -1,0 +1,25 @@
+// Each UID owns three independent versioned JSON records. The opaque JSON
+// is private user content, never an authorization source. Billing is admin-only.
+rules_version = '2';
+service cloud.firestore {
+ match /databases/{database}/documents {
+  function isAuthenticated(){ return request.auth != null; }
+  function isOwner(uid){ return isAuthenticated() && request.auth.uid == uid; }
+  function uidUnchanged(){ return resource.data.uid == request.resource.data.uid; }
+  function uidNotModified(uid){ return request.resource.data.uid == uid; }
+  function isValidRecord(uid, section){
+   let d=request.resource.data;
+   return section in ['health','wealth','relationship'] && uidNotModified(uid)
+      && d.keys().hasOnly(['uid','json','revision','updatedAt'])
+      && d.json is string && d.json.size() >= 2 && d.json.size() <= 850000
+      && d.revision is int && d.revision > 0 && d.updatedAt == request.time;
+  }
+  match /lifeos/{uid}/lifeosRecords/{section} {
+    allow get: if isOwner(uid);
+    allow create: if isOwner(uid) && isValidRecord(uid,section) && request.resource.data.revision == 1;
+    allow update: if isOwner(uid) && uidUnchanged() && isValidRecord(uid,section)
+      && request.resource.data.revision == resource.data.revision+1;
+  }
+  match /lifeosEntitlements/{uid} { allow get: if isOwner(uid); }
+ }
+}

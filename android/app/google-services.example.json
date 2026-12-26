@@ -1,0 +1,30 @@
+{
+  "_comment": "Firebase Emulator Suite only. Replace with Firebase Android configuration before deployment.",
+  "project_info": {
+    "project_number": "000000000000",
+    "project_id": "demo-lifeos",
+    "storage_bucket": "demo-lifeos.appspot.com"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:000000000000:android:0000000000000000000000",
+        "android_client_info": {
+          "package_name": "com.lifeos.app"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIza00000000000000000000000000000000000"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

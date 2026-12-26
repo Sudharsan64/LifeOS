@@ -1,0 +1,80 @@
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+apply plugin: "com.google.gms.google-services"
+apply from: file("../../node_modules/@react-native-community/cli-platform-android/native_modules.gradle")
+applyNativeModulesAppBuildGradle(project)
+
+project.ext.vectoricons = [iconFontNames: ["Feather.ttf"]]
+apply from: file("../../node_modules/react-native-vector-icons/fonts.gradle")
+
+import com.android.build.OutputFile
+
+react {
+    // Autolinking picks up entryFile, root, etc. automatically for RN 0.74.
+    // Uncomment to override if your entry file isn't index.js:
+    // entryFile = file("../../index.js")
+}
+
+def enableSeparateBuildPerCPUArchitecture = false
+def enableProguardInReleaseBuilds = true
+def jscFlavor = 'org.webkit:android-jsc:+'
+
+android {
+    ndkVersion rootProject.ext.ndkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    compileSdk rootProject.ext.compileSdkVersion
+
+    namespace "com.lifeos.app"
+    defaultConfig {
+        applicationId "com.lifeos.app"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "0.1.0"
+    }
+
+    buildTypes {
+        debug {
+            // No custom signingConfig — Gradle auto-generates and uses
+            // ~/.android/debug.keystore, which is all you need for the
+            // emulator/dev builds.
+        }
+        release {
+            // Configure a private release signing key before distribution.
+            minifyEnabled enableProguardInReleaseBuilds
+            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+        }
+    }
+
+    packagingOptions {
+        jniLibs {
+            useLegacyPackaging true
+        }
+    }
+}
+
+dependencies {
+    implementation("com.facebook.react:react-android")
+
+    if (hermesEnabled.toBoolean()) {
+        implementation("com.facebook.react:hermes-android")
+    } else {
+        implementation jscFlavor
+    }
+}
+
+dependencies {
+    implementation "androidx.security:security-crypto:1.1.0-alpha03"
+}
+
+// Never distribute a build connected to the local Emulator Suite.
+tasks.register("verifyProductionFirebase") {
+    doLast {
+        def config = new groovy.json.JsonSlurper().parse(file('google-services.json'))
+        if (config.project_info.project_id in ['demo-lifeos','YOUR_PROJECT_ID']) {
+            throw new GradleException('Install the Firebase Android project configuration before release.')
+        }
+    }
+}
+tasks.matching { it.name == "preReleaseBuild" }.configureEach { dependsOn("verifyProductionFirebase") }
